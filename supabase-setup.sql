@@ -34,14 +34,33 @@ create policy "Public can view reward credits" on public.reward_credits for sele
 -- Re-run these two policies after replacement.
 drop policy if exists "Admin can manage tests" on public.tests;
 create policy "Admin can manage tests" on public.tests for all to authenticated
-using (auth.uid() = 'PASTE_ADMIN_USER_UUID_HERE'::uuid)
-with check (auth.uid() = 'PASTE_ADMIN_USER_UUID_HERE'::uuid);
+using (auth.uid() = '469a401f-fd2a-41c4-96dc-886d700c0a85'::uuid)
+with check (auth.uid() = '469a401f-fd2a-41c4-96dc-886d700c0a85'::uuid);
 
 drop policy if exists "Admin can manage reward credits" on public.reward_credits;
 create policy "Admin can manage reward credits" on public.reward_credits for all to authenticated
-using (auth.uid() = 'PASTE_ADMIN_USER_UUID_HERE'::uuid)
-with check (auth.uid() = 'PASTE_ADMIN_USER_UUID_HERE'::uuid);
+using (auth.uid() = '469a401f-fd2a-41c4-96dc-886d700c0a85'::uuid)
+with check (auth.uid() = '469a401f-fd2a-41c4-96dc-886d700c0a85'::uuid);
 
 -- Optional sample tests (delete or edit as needed):
 -- insert into public.tests (title, subject, test_date, max_marks, reward_amount)
 -- values ('Physics Test 01', 'Electrostatics', current_date, 30, 100);
+
+
+-- Reward ledger: each entry starts pending and can be transferred to credited individually.
+create table if not exists public.reward_ledger (
+  id uuid primary key default gen_random_uuid(),
+  amount numeric not null check (amount > 0),
+  ledger_date date not null default current_date,
+  note text default 'Reward balance',
+  credited boolean not null default false,
+  credited_at timestamptz null,
+  created_at timestamptz not null default now()
+);
+alter table public.reward_ledger enable row level security;
+drop policy if exists "Public can view reward ledger" on public.reward_ledger;
+create policy "Public can view reward ledger" on public.reward_ledger for select to anon, authenticated using (true);
+drop policy if exists "Admin can manage reward ledger" on public.reward_ledger;
+create policy "Admin can manage reward ledger" on public.reward_ledger for all to authenticated
+using (auth.uid() = '469a401f-fd2a-41c4-96dc-886d700c0a85'::uuid)
+with check (auth.uid() = '469a401f-fd2a-41c4-96dc-886d700c0a85'::uuid);
