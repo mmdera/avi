@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id);
 const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
-const calculateReward=marks=>marks===null||marks===undefined||marks===""?0:(Number(marks)>=27.5?10:Number((Number(marks)/4).toFixed(2)));
+const calculateReward=marks=>marks===null||marks===undefined||marks===""?0:(Number(marks)<=10.5?0:(Number(marks)>=27.5?10:Number((Number(marks)/4).toFixed(2))));
 function setConnection(t){$("connection").textContent=t}
 function showModal(title,sub,fields,submit){$("modalTitle").textContent=title;$("modalSub").textContent=sub;$("formFields").innerHTML=fields;$("modalSubmit").textContent=submit;$("modalError").textContent="";$("modal").classList.add("open")}
 function closeModal(){$("modal").classList.remove("open")}

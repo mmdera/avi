@@ -114,3 +114,15 @@ After replacing the repository files and waiting for the GitHub Pages workflow t
 The HTML now loads `app.js` as a Vite module entry (`type="module"`). Vite bundles it into `dist/assets` and rewrites the built HTML to the generated asset path. Do not manually point the deployed HTML to a raw `/app.js` file.
 
 For deployment, upload the **contents** of this project folder to the repository root (index.html, app.js, style.css, package.json, vite.config.js, and `.github/workflows/deploy.yml`). Keep the workflow's Pages artifact path set to `./dist`. After pushing, verify the Actions build and deploy jobs both finish successfully, then hard-refresh the published site.
+
+
+## Minimum marks reward rule
+Reward calculation now follows all three rules:
+- Marks 10.5 or below: ₹0
+- Marks above 10.5 and below 27.5: marks ÷ 4
+- Marks 27.5 or above: ₹10 fixed
+
+The same rule is used in the live reward preview, saved test reward, pending balance, and transfer-to-credit calculation. The updated `supabase-test-reward-migration.sql` also recalculates existing saved test reward amounts with this rule; run it only if you want existing test rewards recalculated immediately.
+
+
+Correction: the zero-reward cutoff is **10.5 marks inclusive**. Scores of 10.5 or less earn ₹0; scores above 10.5 and below 27.5 earn marks ÷ 4; scores of 27.5 or more earn ₹10.
