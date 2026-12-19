@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10151d"><title>Aviyanshi — Academic Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">A.</span><span>ACADEMIC<br><b>JOURNAL</b></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <a class="nav-item active" href="#overview"><span>◫</span> Overview</a>
+    <a class="nav-item" href="#schedule"><span>▦</span> Test schedule</a>
+    <a class="nav-item" href="#rewards"><span>✧</span> Rewards</a>
+    <div class="side-bottom"><div class="live-dot"></div><span id="connection">Connecting to workspace</span></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><div class="eyebrow">STUDENT WORKSPACE / 2026–27</div><div class="top-title">Your progress, in focus.</div></div>
+      <div class="top-actions"><button class="icon-btn" id="profileBtn" aria-label="Open profile">AV</button><button class="admin-btn" id="adminBtn">Admin access <span>↗</span></button></div>
+    </header>
+    <section class="welcome" id="overview">
+      <div><div class="eyebrow light">A LITTLE PROGRESS EVERY DAY</div><h1>Keep showing up,<br><em>Aviyanshi.</em></h1><p class="welcome-copy">Every test is a step forward. Track your effort, celebrate your growth, and keep your goals in sight.</p>
+        <a class="text-link" href="#schedule">Explore your schedule <span>↗</span></a></div>
+      <div class="welcome-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="monogram">A<span>✦</span></div><div class="art-caption">FOCUS · CONSISTENCY · GROWTH</div></div>
+    </section>
+    <section class="stats-grid">
+      <article class="stat-card"><div class="stat-top"><span>OVERALL PERFORMANCE</span><span class="stat-icon">↗</span></div><div class="stat-value" id="performance">—<small>%</small></div><div class="stat-foot" id="performanceNote">Based on tests with marks entered</div><div class="progress-track"><div id="performanceBar" class="progress-fill"></div></div></article>
+      <article class="stat-card"><div class="stat-top"><span>TESTS COMPLETED</span><span class="stat-icon">✓</span></div><div class="stat-value" id="completed">0<small> / 0</small></div><div class="stat-foot">A tick for every milestone</div><div class="mini-track"><div id="completedBar"></div></div></article>
+      <article class="stat-card reward-stat"><div class="stat-top"><span>REWARD BALANCE</span><span class="stat-icon">✧</span></div><div class="stat-value" id="balance">₹0</div><div class="stat-foot">Earned and waiting to be credited</div><div class="reward-line"><span>Reward credited</span><b id="credited">₹0</b></div></article>
+    </section>
+    <section class="section" id="schedule"><div class="section-heading"><div><div class="eyebrow">THE ROAD AHEAD</div><h2>Test schedule</h2><p>One day at a time. Every completed test counts.</p></div><div class="section-tools"><span class="count-pill" id="scheduleCount">0 TESTS</span><button class="primary-btn admin-only" id="addTestBtn">＋ Add test</button></div></div>
+      <div class="table-wrap"><table><thead><tr><th>DATE</th><th>TEST / SUBJECT</th><th>MARKS</th><th>REWARD</th><th>STATUS</th><th></th></tr></thead><tbody id="testsBody"><tr><td colspan="6" class="empty">Your schedule will appear here once it is added.</td></tr></tbody></table></div>
+    </section>
+    <section class="section rewards-section" id="rewards"><div class="section-heading"><div><div class="eyebrow">EFFORT THAT ADDS UP</div><h2>Rewards ledger</h2><p>A clear view of what you have earned and what has been credited.</p></div></div>
+      <div class="reward-grid"><article class="reward-panel"><div class="panel-label">AVAILABLE TO BE CREDITED</div><div class="reward-amount" id="pendingLarge">₹0</div><p>Your pending reward balance.</p><div class="panel-divider"></div><div class="reward-row"><span>Total rewards earned</span><b id="earned">₹0</b></div><div class="reward-row"><span>Total credited / withdrawn</span><b id="credited2">₹0</b></div></article>
+      <article class="ledger-panel"><div class="ledger-head"><div><div class="panel-label">CREDIT HISTORY</div><h3>Reward activity</h3></div><button class="outline-btn admin-only" id="creditBtn">＋ Record credit</button></div><div id="ledgerList" class="ledger-list"><div class="empty">No reward activity yet.</div></div></article></div>
+    </section>
+    <footer>MADE FOR CONSISTENCY <span>✦</span> BUILT AROUND YOUR POTENTIAL</footer>
+  </main>
+</div>
+<div class="profile-pop" id="profilePop"><button class="close-pop" id="closeProfile">×</button><div class="profile-avatar">AV</div><div class="eyebrow">STUDENT PROFILE</div><h2>Aviyanshi Verma</h2><p>Class XII · PCB</p><div class="profile-score"><span>OVERALL SCORE</span><b id="profileScore">—%</b></div><p class="profile-intro">A focused learner with a goal ahead and the determination to reach it. Keep learning, keep improving, and let your consistency speak.</p></div>
+<div class="modal-backdrop" id="modal"><div class="modal-card"><button class="modal-close" id="modalClose">×</button><div class="eyebrow" id="modalEyebrow">ADMIN WORKSPACE</div><h2 id="modalTitle">Admin access</h2><p class="modal-sub" id="modalSub">Sign in to manage the schedule and rewards.</p><form id="modalForm"><div id="formFields"></div><div class="modal-error" id="modalError"></div><button class="primary-btn full" type="submit" id="modalSubmit">Continue</button></form></div></div>
+<script src="app.js"></script>
+</body></html>
