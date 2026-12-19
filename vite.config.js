@@ -1,6 +1,10 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  // Relative paths work on GitHub Pages project URLs and custom domains.
+  // Vite rewrites module and stylesheet assets for the deployed GitHub Pages URL.
   base: "./",
+  build: {
+    outDir: "dist",
+    emptyOutDir: true
+  }
 });

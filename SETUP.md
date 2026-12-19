@@ -108,3 +108,9 @@ The reward rule is now: **₹10 for marks ≥ 27.5; otherwise marks ÷ 4**. This
 This build makes the reward calculation helper globally available, binds the Admin access button with an explicit click listener, adds cache-busting query strings to JS/CSS, and displays the exact Supabase error in the schedule area instead of silently showing zero tests. It also loads test records independently of reward-table failures.
 
 After replacing the repository files and waiting for the GitHub Pages workflow to complete, hard-refresh with Ctrl+Shift+R. The sidebar connection indicator will show the live test count or the precise error if the tests query is denied.
+
+
+## Fix for `app.js` 404 on GitHub Pages
+The HTML now loads `app.js` as a Vite module entry (`type="module"`). Vite bundles it into `dist/assets` and rewrites the built HTML to the generated asset path. Do not manually point the deployed HTML to a raw `/app.js` file.
+
+For deployment, upload the **contents** of this project folder to the repository root (index.html, app.js, style.css, package.json, vite.config.js, and `.github/workflows/deploy.yml`). Keep the workflow's Pages artifact path set to `./dist`. After pushing, verify the Actions build and deploy jobs both finish successfully, then hard-refresh the published site.
