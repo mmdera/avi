@@ -4,3 +4,8 @@
 .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.stats-grid{grid-template-columns:1fr}.ledger-head{align-items:flex-start;gap:10px;flex-wrap:wrap}.ledger-head .section-tools{flex-direction:row;align-items:center}}
 
 .reward-preview{display:flex;align-items:center;gap:12px;background:#f7f5ef;border:1px solid #eee7d8;border-radius:8px;padding:13px;margin:14px 0;color:#8d7953;font-size:9px;letter-spacing:1px;font-weight:700}.reward-preview strong{font:700 18px Manrope;color:#34765e;letter-spacing:0;margin-left:auto}.reward-preview small{font-size:9px;color:#9a9a91;letter-spacing:0;font-weight:500}.transfer-btn{font-size:8px;padding:6px 8px}
+
+/* Interaction reliability patch */
+.topbar,.top-actions{position:relative;z-index:6}
+.admin-btn,.icon-btn{position:relative;z-index:7;pointer-events:auto;touch-action:manipulation}
+.modal-backdrop{z-index:20}

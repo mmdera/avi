@@ -7,6 +7,7 @@ const $=id=>document.getElementById(id);
 const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
+const calculateReward=marks=>marks===null||marks===undefined||marks===""?0:(Number(marks)>=27.5?10:Number((Number(marks)/4).toFixed(2)));
 function setConnection(t){$("connection").textContent=t}
 function showModal(title,sub,fields,submit){$("modalTitle").textContent=title;$("modalSub").textContent=sub;$("formFields").innerHTML=fields;$("modalSubmit").textContent=submit;$("modalError").textContent="";$("modal").classList.add("open")}
 function closeModal(){$("modal").classList.remove("open")}
@@ -14,7 +15,6 @@ function field(label,name,type="text",value="",extra=""){return `<div class="fie
 function render(){
  const completed=tests.filter(t=>t.completed).length, scored=tests.filter(t=>t.marks!==null&&t.marks!==undefined&&t.max_marks);
  const got=scored.reduce((s,t)=>s+Number(t.marks),0), possible=scored.reduce((s,t)=>s+Number(t.max_marks),0), pct=possible?got/possible*100:0;
- const calculateReward=marks=>marks===null||marks===undefined||marks===""?0:(Number(marks)>=27.5?10:Number((Number(marks)/4).toFixed(2)));
  const rewardForTest=t=>calculateReward(t.marks);
  const pendingTestRewards=tests.filter(t=>!t.reward_credited).reduce((sum,t)=>sum+rewardForTest(t),0);
  const creditedTestRewards=tests.filter(t=>t.reward_credited).reduce((sum,t)=>sum+rewardForTest(t),0);
@@ -41,16 +41,29 @@ function render(){
  $("ledgerList").innerHTML=(ledgerRows+creditRows)||`<div class="empty">No ledger entries or credits yet.</div>`;
 }
 async function refresh(){
- if(!db){setConnection("Setup required");render();return}
+ if(!db){
+  setConnection("Supabase client unavailable");
+  $("testsBody").innerHTML='<tr><td colspan="6" class="empty">Could not connect to Supabase. Check the connection and reload.</td></tr>';
+  return;
+ }
  setConnection("Syncing workspace…");
  const [a,b,c]=await Promise.all([
   db.from("tests").select("*").order("test_date",{ascending:true}),
   db.from("reward_credits").select("*").order("credit_date",{ascending:false}),
   db.from("reward_ledger").select("*").order("ledger_date",{ascending:false})
  ]);
- tests=a.error?[]:(a.data||[]);credits=b.error?[]:(b.data||[]);ledger=c.error?[]:(c.data||[]);
- const errs=[a.error,b.error,c.error].filter(Boolean);
- setConnection(errs.length?`Database issue: ${errs.map(e=>e.message).join(" | ")}`:"Live workspace connected");
+ if(a.error){
+  tests=[];
+  setConnection("Tests could not load: "+a.error.message);
+  $("testsBody").innerHTML=`<tr><td colspan="6" class="empty">Schedule could not load: ${safe(a.error.message)}. Your saved tests have not been deleted.</td></tr>`;
+ }else{
+  tests=a.data||[];
+  setConnection("Live workspace connected · "+tests.length+" tests");
+ }
+ credits=b.error?[]:(b.data||[]);
+ ledger=c.error?[]:(c.data||[]);
+ const rewardErrors=[b.error,c.error].filter(Boolean);
+ if(rewardErrors.length) setConnection("Schedule loaded; reward data issue: "+rewardErrors.map(e=>e.message).join(" | "));
  render();
 }
 async function requireAdmin(){
@@ -59,7 +72,16 @@ async function requireAdmin(){
  if(data.session){isAdmin=true;document.body.classList.add("is-admin");$("adminBtn").textContent="Sign out ↗";await refresh()}
  else{mode="login";showModal("Admin access","Sign in with your private administrator account.",field("EMAIL","email","email","masterminddivyansh@gmail.com")+field("PASSWORD","password","password"),"Sign in")}
 }
-$("adminBtn").onclick=async()=>{if(isAdmin){await db.auth.signOut();isAdmin=false;document.body.classList.remove("is-admin");$("adminBtn").innerHTML='Admin access <span>↗</span>';await refresh()}else await requireAdmin()};
+$("adminBtn").type="button";
+$("adminBtn").addEventListener("click",async e=>{
+ e.preventDefault();
+ try{
+  if(isAdmin){
+   await db.auth.signOut();isAdmin=false;document.body.classList.remove("is-admin");
+   $("adminBtn").innerHTML='Admin access <span>↗</span>';await refresh();
+  }else await requireAdmin();
+ }catch(err){console.error("Admin access error:",err);$("modalError").textContent=err.message||"Could not open admin access";}
+});
 $("modalClose").onclick=closeModal;$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
 $("modalForm").onsubmit=async e=>{
  e.preventDefault();const fd=new FormData(e.target);$("modalError").textContent="";
@@ -85,5 +107,8 @@ window.transferTestReward=async id=>{const t=tests.find(x=>x.id===id);if(!t||t.r
 $("addLedgerBtn").onclick=()=>{mode="ledger";showModal("Add ledger balance","Create a pending reward entry. You can shift this exact entry into the credited total later.",field("AMOUNT (₹)","amount","number","","min=\"0.01\" step=\"0.01\"")+field("DATE","ledger_date","date",today())+field("DESCRIPTION","note","text","Reward balance"),"Add to ledger")};
 $("addCreditBtn").onclick=()=>{mode="credit";showModal("Add direct credit","Record money already credited or withdrawn. Every entry adds to the total credited box.",field("AMOUNT CREDITED (₹)","amount","number","","min=\"0.01\" step=\"0.01\"")+field("DATE","credit_date","date",today())+field("DESCRIPTION","note","text","Reward credited"),"Add credit")};
 window.transferLedger=async id=>{const entry=ledger.find(e=>e.id===id);if(!entry||entry.credited)return;if(!confirm(`Shift ${money(entry.amount)} from pending ledger to total credited?`))return;const {error}=await db.from("reward_ledger").update({credited:true,credited_at:new Date().toISOString()}).eq("id",id).eq("credited",false);if(error)alert(error.message);else await refresh()};
-$("profileBtn").onclick=()=>$("profilePop").classList.toggle("open");$("closeProfile").onclick=()=>$("profilePop").classList.remove("open");
+$("profileBtn").type="button";
+$("profileBtn").addEventListener("click",e=>{e.preventDefault();$("profilePop").classList.toggle("open")});
+$("closeProfile").type="button";
+$("closeProfile").addEventListener("click",()=>$("profilePop").classList.remove("open"));
 refresh();

@@ -102,3 +102,9 @@ Before deploying this version, run `supabase-test-reward-migration.sql` once in 
 
 ### Reward bonus threshold
 The reward rule is now: **₹10 for marks ≥ 27.5; otherwise marks ÷ 4**. This rule is applied consistently to the live reward preview, saved test reward amount, test ledger status, and transfer-to-credit action. The migration recalculates existing test rewards using the same rule.
+
+
+## Fix for admin button and schedule rendering
+This build makes the reward calculation helper globally available, binds the Admin access button with an explicit click listener, adds cache-busting query strings to JS/CSS, and displays the exact Supabase error in the schedule area instead of silently showing zero tests. It also loads test records independently of reward-table failures.
+
+After replacing the repository files and waiting for the GitHub Pages workflow to complete, hard-refresh with Ctrl+Shift+R. The sidebar connection indicator will show the live test count or the precise error if the tests query is denied.
