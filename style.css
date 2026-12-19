@@ -9,3 +9,17 @@
 .topbar,.top-actions{position:relative;z-index:6}
 .admin-btn,.icon-btn{position:relative;z-index:7;pointer-events:auto;touch-action:manipulation}
 .modal-backdrop{z-index:20}
+
+
+/* Mobile layout: remove the desktop sidebar entirely */
+@media (max-width: 650px) {
+  .sidebar {
+    display: none !important;
+  }
+  .main {
+    margin-left: 0 !important;
+    width: 100%;
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+}
